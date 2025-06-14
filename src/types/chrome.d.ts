@@ -4,6 +4,7 @@ declare global {
     chrome?: {
       runtime?: {
         sendMessage: (message: any, callback?: (response: any) => void) => void;
+        lastError?: chrome.runtime.LastError;
       };
     };
   }

@@ -96,44 +96,44 @@ const AddBlockSite = () => {
   return (
     <Card className="w-full bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200">
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-blue-800">
-          <Shield className="w-5 h-5" />
+        <CardTitle className="flex items-center gap-2 text-blue-800 text-lg">
+          <Shield className="w-4 h-4" />
           Block Website
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         <div>
-          <Label htmlFor="website" className="text-sm font-medium text-gray-700">
+          <Label htmlFor="website" className="text-xs font-medium text-gray-700">
             Website URL
           </Label>
           <div className="relative mt-1">
-            <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Globe className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 w-3 h-3" />
             <Input
               id="website"
               type="text"
-              placeholder="example.com or https://example.com"
+              placeholder="example.com"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               onKeyPress={handleKeyPress}
-              className="pl-10 border-blue-200 focus:border-blue-400 focus:ring-blue-400"
+              className="pl-7 text-sm h-8 border-blue-200 focus:border-blue-400 focus:ring-blue-400"
             />
           </div>
         </div>
 
         <div>
-          <Label htmlFor="timer" className="text-sm font-medium text-gray-700">
+          <Label htmlFor="timer" className="text-xs font-medium text-gray-700">
             Timer (optional)
           </Label>
           <div className="relative mt-1">
-            <Timer className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Timer className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 w-3 h-3" />
             <Input
               id="timer"
               type="number"
-              placeholder="Minutes (leave empty for permanent)"
+              placeholder="Minutes"
               value={timer}
               onChange={(e) => setTimer(e.target.value)}
               onKeyPress={handleKeyPress}
-              className="pl-10 border-blue-200 focus:border-blue-400 focus:ring-blue-400"
+              className="pl-7 text-sm h-8 border-blue-200 focus:border-blue-400 focus:ring-blue-400"
               min="1"
             />
           </div>
@@ -142,16 +142,16 @@ const AddBlockSite = () => {
         <Button
           onClick={blockSite}
           disabled={isBlocking}
-          className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 disabled:scale-100 disabled:opacity-50"
+          className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-medium text-sm h-8 rounded-lg transition-all duration-200 transform hover:scale-105 disabled:scale-100 disabled:opacity-50"
         >
           {isBlocking ? (
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               Blocking...
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3 h-3" />
               Block Site
             </div>
           )}
