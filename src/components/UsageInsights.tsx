@@ -8,6 +8,10 @@ interface UsageData {
   [domain: string]: number;
 }
 
+interface UsageResponse {
+  usage: { [domain: string]: number };
+}
+
 const UsageInsights = () => {
   const [usageData, setUsageData] = useState<UsageData>({});
   const [totalTime, setTotalTime] = useState(0);
@@ -19,11 +23,11 @@ const UsageInsights = () => {
   }, []);
 
   const loadUsageData = () => {
-    if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
+    if (typeof chrome !== 'undefined' && chrome.runtime) {
       try {
-        window.chrome.runtime.sendMessage({ action: 'getUsage' }, (response) => {
-          if (window.chrome?.runtime?.lastError) {
-            console.log('Chrome runtime error:', window.chrome.runtime.lastError);
+        chrome.runtime.sendMessage({ action: 'getUsage' }, (response: UsageResponse) => {
+          if (chrome.runtime.lastError) {
+            console.log('Chrome runtime error:', chrome.runtime.lastError);
             setDemoData();
             return;
           }
