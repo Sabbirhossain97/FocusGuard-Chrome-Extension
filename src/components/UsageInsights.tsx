@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Activity, Clock, TrendingUp } from 'lucide-react';
@@ -30,7 +29,7 @@ const UsageInsights = () => {
           }
           if (response && response.usage) {
             setUsageData(response.usage);
-            const total = Object.values(response.usage).reduce((sum, time) => sum + (time as number), 0);
+            const total = Object.values(response.usage).reduce((sum: number, time: number) => sum + time, 0);
             setTotalTime(total);
           }
         });
