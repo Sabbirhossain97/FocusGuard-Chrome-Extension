@@ -1,0 +1,12 @@
+
+declare global {
+  interface Window {
+    chrome?: {
+      runtime?: {
+        sendMessage: (message: any, callback?: (response: any) => void) => void;
+      };
+    };
+  }
+}
+
+export {};

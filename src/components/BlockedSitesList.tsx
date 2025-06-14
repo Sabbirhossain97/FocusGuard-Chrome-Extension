@@ -19,23 +19,60 @@ const BlockedSitesList = () => {
   }, []);
 
   const loadBlockedSites = () => {
-    if (typeof chrome !== 'undefined' && chrome.runtime) {
-      chrome.runtime.sendMessage({ action: 'getBlocked' }, (response) => {
-        if (response && response.blocked) {
-          setBlockedSites(response.blocked);
-        }
-      });
+    // Check if we're in a Chrome extension context
+    if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
+      try {
+        window.chrome.runtime.sendMessage({ action: 'getBlocked' }, (response) => {
+          if (window.chrome?.runtime?.lastError) {
+            console.log('Chrome runtime error:', window.chrome.runtime.lastError);
+            // Use demo data as fallback
+            setDemoData();
+            return;
+          }
+          if (response && response.blocked) {
+            setBlockedSites(response.blocked);
+          }
+        });
+      } catch (error) {
+        console.log('Extension API not available, using demo data');
+        setDemoData();
+      }
+    } else {
+      // Fallback for web preview
+      setDemoData();
     }
   };
 
+  const setDemoData = () => {
+    const demoSites: BlockedSite[] = [
+      { domain: 'facebook.com', timer: Date.now() + 1800000 }, // 30 minutes from now
+      { domain: 'twitter.com', timer: null },
+      { domain: 'youtube.com', timer: Date.now() + 600000 }, // 10 minutes from now
+    ];
+    setBlockedSites(demoSites);
+  };
+
   const unblockSite = (domain: string) => {
-    if (typeof chrome !== 'undefined' && chrome.runtime) {
-      chrome.runtime.sendMessage({ 
-        action: 'unblockSite', 
-        domain 
-      }, () => {
-        loadBlockedSites();
-      });
+    if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
+      try {
+        window.chrome.runtime.sendMessage({ 
+          action: 'unblockSite', 
+          domain 
+        }, () => {
+          if (window.chrome?.runtime?.lastError) {
+            console.log('Chrome runtime error:', window.chrome.runtime.lastError);
+            return;
+          }
+          loadBlockedSites();
+        });
+      } catch (error) {
+        console.log('Extension API not available');
+        // Remove from demo data
+        setBlockedSites(sites => sites.filter(site => site.domain !== domain));
+      }
+    } else {
+      // Fallback for web preview - remove from local state
+      setBlockedSites(sites => sites.filter(site => site.domain !== domain));
     }
   };
 

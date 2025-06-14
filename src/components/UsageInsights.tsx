@@ -20,26 +20,41 @@ const UsageInsights = () => {
   }, []);
 
   const loadUsageData = () => {
-    if (typeof chrome !== 'undefined' && chrome.runtime) {
-      chrome.runtime.sendMessage({ action: 'getUsage' }, (response) => {
-        if (response && response.usage) {
-          setUsageData(response.usage);
-          const total = Object.values(response.usage).reduce((sum: number, time: number) => sum + time, 0);
-          setTotalTime(total);
-        }
-      });
+    if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
+      try {
+        window.chrome.runtime.sendMessage({ action: 'getUsage' }, (response) => {
+          if (window.chrome?.runtime?.lastError) {
+            console.log('Chrome runtime error:', window.chrome.runtime.lastError);
+            setDemoData();
+            return;
+          }
+          if (response && response.usage) {
+            setUsageData(response.usage);
+            const total = Object.values(response.usage).reduce((sum: number, time: number) => sum + time, 0);
+            setTotalTime(total);
+          }
+        });
+      } catch (error) {
+        console.log('Extension API not available, using demo data');
+        setDemoData();
+      }
     } else {
       // Demo data for development
-      const demoData = {
-        'youtube.com': 3600000,
-        'facebook.com': 2400000,
-        'twitter.com': 1800000,
-        'instagram.com': 1200000,
-        'reddit.com': 900000
-      };
-      setUsageData(demoData);
-      setTotalTime(Object.values(demoData).reduce((sum, time) => sum + time, 0));
+      setDemoData();
     }
+  };
+
+  const setDemoData = () => {
+    const demoData = {
+      'youtube.com': 3600000,
+      'facebook.com': 2400000,
+      'twitter.com': 1800000,
+      'instagram.com': 1200000,
+      'reddit.com': 900000
+    };
+    setUsageData(demoData);
+    const total = Object.values(demoData).reduce((sum: number, time: number) => sum + time, 0);
+    setTotalTime(total);
   };
 
   const formatTime = (milliseconds: number): string => {

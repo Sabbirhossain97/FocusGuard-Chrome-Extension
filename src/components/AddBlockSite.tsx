@@ -38,35 +38,53 @@ const AddBlockSite = () => {
     const domain = extractDomain(url.trim());
     const timerMinutes = timer ? parseInt(timer) : null;
 
-    if (typeof chrome !== 'undefined' && chrome.runtime) {
-      chrome.runtime.sendMessage({
-        action: 'blockSite',
-        domain,
-        timer: timerMinutes
-      }, (response) => {
-        if (response && response.success) {
-          toast({
-            title: "Site Blocked! 🛡️",
-            description: `${domain} has been blocked${timerMinutes ? ` for ${timerMinutes} minutes` : ' permanently'}`,
-          });
-          setUrl('');
-          setTimer('');
-        } else {
-          toast({
-            title: "Error",
-            description: "Failed to block site",
-            variant: "destructive"
-          });
-        }
+    if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
+      try {
+        window.chrome.runtime.sendMessage({
+          action: 'blockSite',
+          domain,
+          timer: timerMinutes
+        }, (response) => {
+          if (window.chrome?.runtime?.lastError) {
+            console.log('Chrome runtime error:', window.chrome.runtime.lastError);
+            showFallbackMessage(domain, timerMinutes);
+            setIsBlocking(false);
+            return;
+          }
+          if (response && response.success) {
+            toast({
+              title: "Site Blocked! 🛡️",
+              description: `${domain} has been blocked${timerMinutes ? ` for ${timerMinutes} minutes` : ' permanently'}`,
+            });
+            setUrl('');
+            setTimer('');
+          } else {
+            toast({
+              title: "Error",
+              description: "Failed to block site",
+              variant: "destructive"
+            });
+          }
+          setIsBlocking(false);
+        });
+      } catch (error) {
+        console.log('Extension API not available');
+        showFallbackMessage(domain, timerMinutes);
         setIsBlocking(false);
-      });
+      }
     } else {
-      toast({
-        title: "Extension Mode",
-        description: "Site blocking simulation - extension features require Chrome",
-      });
+      showFallbackMessage(domain, timerMinutes);
       setIsBlocking(false);
     }
+  };
+
+  const showFallbackMessage = (domain: string, timerMinutes: number | null) => {
+    toast({
+      title: "Demo Mode 🚀",
+      description: `Would block ${domain}${timerMinutes ? ` for ${timerMinutes} minutes` : ' permanently'} in extension`,
+    });
+    setUrl('');
+    setTimer('');
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
