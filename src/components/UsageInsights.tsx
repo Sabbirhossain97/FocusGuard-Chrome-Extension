@@ -23,11 +23,11 @@ const UsageInsights = () => {
   }, []);
 
   const loadUsageData = () => {
-    if (typeof chrome !== 'undefined' && chrome.runtime) {
+    if (typeof window !== 'undefined' && window.chrome?.runtime) {
       try {
-        chrome.runtime.sendMessage({ action: 'getUsage' }, (response: UsageResponse) => {
-          if (chrome.runtime.lastError) {
-            console.log('Chrome runtime error:', chrome.runtime.lastError);
+        window.chrome.runtime.sendMessage({ action: 'getUsage' }, (response: UsageResponse) => {
+          if (window.chrome?.runtime?.lastError) {
+            console.log('Chrome runtime error:', window.chrome.runtime.lastError);
             setDemoData();
             return;
           }

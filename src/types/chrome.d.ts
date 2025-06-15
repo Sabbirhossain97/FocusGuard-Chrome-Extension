@@ -8,6 +8,13 @@ declare global {
       };
     };
   }
+  
+  const chrome: {
+    runtime: {
+      sendMessage: (message: any, callback?: (response: any) => void) => void;
+      lastError?: chrome.runtime.LastError;
+    };
+  } | undefined;
 }
 
 export {};
