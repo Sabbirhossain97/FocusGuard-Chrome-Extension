@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Plus, Timer, Globe, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,17 +10,43 @@ const AddBlockSite = () => {
   const [url, setUrl] = useState('');
   const [timer, setTimer] = useState('');
   const [isBlocking, setIsBlocking] = useState(false);
+  const [urlError, setUrlError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const extractDomain = (url: string): string => {
+  const validateAndExtractDomain = (url: string): { isValid: boolean; domain: string } => {
     try {
       if (!url.startsWith('http://') && !url.startsWith('https://')) {
         url = 'https://' + url;
       }
-      return new URL(url).hostname;
+
+      const urlObj = new URL(url);
+
+      if (!urlObj.hostname) {
+        return { isValid: false, domain: '' };
+      }
+
+      const tld = urlObj.hostname.split('.').pop();
+      if (!tld || tld.length < 2) {
+        return { isValid: false, domain: '' };
+      }
+
+      return { isValid: true, domain: urlObj.hostname };
     } catch {
-      return url;
+      return { isValid: false, domain: '' };
     }
+  };
+
+  const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newUrl = e.target.value;
+    setUrl(newUrl);
+
+    if (!newUrl.trim()) {
+      setUrlError(null);
+      return;
+    }
+
+    const { isValid } = validateAndExtractDomain(newUrl);
+    setUrlError(isValid ? null : 'Please enter a valid URL (e.g., example.com)');
   };
 
   const blockSite = async () => {
@@ -34,8 +59,17 @@ const AddBlockSite = () => {
       return;
     }
 
+    const { isValid, domain } = validateAndExtractDomain(url.trim());
+    if (!isValid) {
+      toast({
+        title: "Error",
+        description: "Please enter a valid website URL",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsBlocking(true);
-    const domain = extractDomain(url.trim());
     const timerMinutes = timer ? parseInt(timer) : null;
 
     if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
@@ -58,6 +92,7 @@ const AddBlockSite = () => {
             });
             setUrl('');
             setTimer('');
+            setUrlError(null);
           } else {
             toast({
               title: "Error",
@@ -110,13 +145,17 @@ const AddBlockSite = () => {
             <Globe className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 w-3 h-3" />
             <Input
               id="website"
-              type="text"
-              placeholder="example.com"
+              type="url"
+              placeholder="https://www.example.com"
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onChange={handleUrlChange}
               onKeyPress={handleKeyPress}
-              className="pl-7 text-sm h-8 border-blue-200 focus:border-blue-400 focus:ring-blue-400"
+              className={`pl-7 text-sm h-8 placeholder:text-xs border border-blue-200 focus:border-blue-400 ${urlError ? 'border-red-300 focus:border-red-400 focus:ring-red-400' : ''
+                }`}
             />
+            {urlError && (
+              <p className="mt-1 text-xs text-red-500">{urlError}</p>
+            )}
           </div>
         </div>
 
@@ -133,7 +172,7 @@ const AddBlockSite = () => {
               value={timer}
               onChange={(e) => setTimer(e.target.value)}
               onKeyPress={handleKeyPress}
-              className="pl-7 text-sm h-8 border-blue-200 focus:border-blue-400 focus:ring-blue-400"
+              className="pl-7 text-sm h-8 placeholder:text-xs border-blue-200 focus:border-blue-400 focus:ring-blue-400"
               min="1"
             />
           </div>

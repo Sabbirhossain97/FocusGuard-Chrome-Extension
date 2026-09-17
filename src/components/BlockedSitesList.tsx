@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Trash2, Timer, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,18 +13,16 @@ const BlockedSitesList = () => {
 
   useEffect(() => {
     loadBlockedSites();
-    const interval = setInterval(loadBlockedSites, 1000); // Update every second for timers
+    const interval = setInterval(loadBlockedSites, 1000);
     return () => clearInterval(interval);
   }, []);
 
   const loadBlockedSites = () => {
-    // Check if we're in a Chrome extension context
     if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
       try {
         window.chrome.runtime.sendMessage({ action: 'getBlocked' }, (response) => {
           if (window.chrome?.runtime?.lastError) {
             console.log('Chrome runtime error:', window.chrome.runtime.lastError);
-            // Use demo data as fallback
             setDemoData();
             return;
           }
@@ -38,16 +35,15 @@ const BlockedSitesList = () => {
         setDemoData();
       }
     } else {
-      // Fallback for web preview
       setDemoData();
     }
   };
 
   const setDemoData = () => {
     const demoSites: BlockedSite[] = [
-      { domain: 'facebook.com', timer: Date.now() + 1800000 }, // 30 minutes from now
+      { domain: 'facebook.com', timer: Date.now() + 1800000 },
       { domain: 'twitter.com', timer: null },
-      { domain: 'youtube.com', timer: Date.now() + 600000 }, // 10 minutes from now
+      { domain: 'youtube.com', timer: Date.now() + 600000 },
     ];
     setBlockedSites(demoSites);
   };
@@ -55,9 +51,9 @@ const BlockedSitesList = () => {
   const unblockSite = (domain: string) => {
     if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
       try {
-        window.chrome.runtime.sendMessage({ 
-          action: 'unblockSite', 
-          domain 
+        window.chrome.runtime.sendMessage({
+          action: 'unblockSite',
+          domain
         }, () => {
           if (window.chrome?.runtime?.lastError) {
             console.log('Chrome runtime error:', window.chrome.runtime.lastError);
@@ -67,11 +63,9 @@ const BlockedSitesList = () => {
         });
       } catch (error) {
         console.log('Extension API not available');
-        // Remove from demo data
         setBlockedSites(sites => sites.filter(site => site.domain !== domain));
       }
     } else {
-      // Fallback for web preview - remove from local state
       setBlockedSites(sites => sites.filter(site => site.domain !== domain));
     }
   };
@@ -80,7 +74,7 @@ const BlockedSitesList = () => {
     const timeLeft = Math.max(0, timer - Date.now());
     const minutes = Math.floor(timeLeft / 60000);
     const seconds = Math.floor((timeLeft % 60000) / 1000);
-    
+
     if (timeLeft <= 0) return 'Expired';
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };

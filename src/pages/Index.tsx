@@ -1,5 +1,4 @@
 
-import React from 'react';
 import { Shield, Activity, Timer, Sparkles } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AddBlockSite from '@/components/AddBlockSite';
@@ -8,9 +7,8 @@ import UsageInsights from '@/components/UsageInsights';
 
 const Index = () => {
   return (
-    <div className="w-full h-full bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 p-3">
+    <div className="w-full h-auto rounded-md bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 p-3">
       <div className="w-full">
-        {/* Header */}
         <div className="text-center mb-4">
           <div className="flex items-center justify-center gap-2 mb-2">
             <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full flex items-center justify-center">
@@ -25,25 +23,24 @@ const Index = () => {
           </p>
         </div>
 
-        {/* Main Content */}
         <Tabs defaultValue="block" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-4 bg-white/50 backdrop-blur-sm border border-white/20 h-8">
-            <TabsTrigger 
-              value="block" 
+          <TabsList className="grid w-full grid-cols-3 mb-4 bg-zinc-200/50 backdrop-blur-sm border border-white/20 ">
+            <TabsTrigger
+              value="block"
               className="flex items-center gap-1 data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs"
             >
               <Shield className="w-3 h-3" />
               Block
             </TabsTrigger>
-            <TabsTrigger 
-              value="blocked" 
+            <TabsTrigger
+              value="blocked"
               className="flex items-center gap-1 data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs"
             >
               <Timer className="w-3 h-3" />
               List
             </TabsTrigger>
-            <TabsTrigger 
-              value="insights" 
+            <TabsTrigger
+              value="insights"
               className="flex items-center gap-1 data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs"
             >
               <Activity className="w-3 h-3" />
@@ -74,6 +71,12 @@ const Index = () => {
                 <div className="flex items-start gap-2">
                   <div className="w-4 h-4 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-semibold text-xs flex-shrink-0 mt-0.5">
                     3
+                  </div>
+                  <p>Websites will be blocked permanent without timer</p>
+                </div>
+                <div className="flex items-start gap-2">
+                  <div className="w-4 h-4 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-semibold text-xs flex-shrink-0 mt-0.5">
+                    4
                   </div>
                   <p>Site will be blocked when visited</p>
                 </div>

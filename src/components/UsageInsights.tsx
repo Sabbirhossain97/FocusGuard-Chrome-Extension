@@ -18,7 +18,7 @@ const UsageInsights = () => {
 
   useEffect(() => {
     loadUsageData();
-    const interval = setInterval(loadUsageData, 5000); // Update every 5 seconds
+    const interval = setInterval(loadUsageData, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -70,7 +70,7 @@ const UsageInsights = () => {
     return `${minutes}m`;
   };
 
-  const chartData = Object.entries(usageData)
+  const chartData = Object.entries(usageData || {})
     .sort(([, a], [, b]) => b - a)
     .slice(0, 8)
     .map(([domain, time]) => ({
@@ -79,12 +79,12 @@ const UsageInsights = () => {
       percentage: Math.round((time / totalTime) * 100)
     }));
 
-  const pieData = chartData.slice(0, 5).map((item, index) => ({
+  const pieData = (chartData || []).slice(0, 5).map((item, index) => ({
     ...item,
     fill: ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe'][index]
   }));
 
-  const topSites = Object.entries(usageData)
+  const topSites = Object.entries(usageData || {})
     .sort(([, a], [, b]) => b - a)
     .slice(0, 5);
 
@@ -108,7 +108,7 @@ const UsageInsights = () => {
         </div>
 
         <Tabs defaultValue="list" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-3 h-8">
+          <TabsList className="grid w-full grid-cols-2 mb-3">
             <TabsTrigger value="list" className="text-xs">Top Sites</TabsTrigger>
             <TabsTrigger value="chart" className="text-xs">Charts</TabsTrigger>
           </TabsList>
@@ -150,12 +150,12 @@ const UsageInsights = () => {
           </TabsContent>
 
           <TabsContent value="chart" className="space-y-4">
-            {chartData.length > 0 ? (
+            {chartData && chartData.length > 0 ? (
               <>
                 <div>
                   <h4 className="text-xs font-medium text-gray-700 mb-2">Time Spent (Minutes)</h4>
                   <ResponsiveContainer width="100%" height={120}>
-                    <BarChart data={chartData}>
+                    <BarChart data={chartData || []}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis 
                         dataKey="domain" 
