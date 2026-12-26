@@ -2,76 +2,41 @@ import { useState, useEffect } from 'react';
 import { Trash2, Timer, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
-interface BlockedSite {
-  domain: string;
-  timer: number | null;
-}
+import { getBlockedSites, unblockSite as persistUnblockSite, type BlockedSite } from '@/lib/focusGuardApi';
 
 const BlockedSitesList = () => {
   const [blockedSites, setBlockedSites] = useState<BlockedSite[]>([]);
+  const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
     loadBlockedSites();
-    const interval = setInterval(loadBlockedSites, 1000);
+    const interval = setInterval(() => {
+      setNow(Date.now());
+      loadBlockedSites();
+    }, 1000);
     return () => clearInterval(interval);
   }, []);
 
-  const loadBlockedSites = () => {
-    if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
-      try {
-        window.chrome.runtime.sendMessage({ action: 'getBlocked' }, (response) => {
-          if (window.chrome?.runtime?.lastError) {
-            console.log('Chrome runtime error:', window.chrome.runtime.lastError);
-            setDemoData();
-            return;
-          }
-          if (response && response.blocked) {
-            setBlockedSites(response.blocked);
-          }
-        });
-      } catch (error) {
-        console.log('Extension API not available, using demo data');
-        setDemoData();
-      }
-    } else {
-      setDemoData();
+  const loadBlockedSites = async () => {
+    try {
+      const sites = await getBlockedSites();
+      setBlockedSites(sites);
+    } catch (error) {
+      console.log('Failed to load blocked sites:', error);
     }
   };
 
-  const setDemoData = () => {
-    const demoSites: BlockedSite[] = [
-      { domain: 'facebook.com', timer: Date.now() + 1800000 },
-      { domain: 'twitter.com', timer: null },
-      { domain: 'youtube.com', timer: Date.now() + 600000 },
-    ];
-    setBlockedSites(demoSites);
-  };
-
-  const unblockSite = (domain: string) => {
-    if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
-      try {
-        window.chrome.runtime.sendMessage({
-          action: 'unblockSite',
-          domain
-        }, () => {
-          if (window.chrome?.runtime?.lastError) {
-            console.log('Chrome runtime error:', window.chrome.runtime.lastError);
-            return;
-          }
-          loadBlockedSites();
-        });
-      } catch (error) {
-        console.log('Extension API not available');
-        setBlockedSites(sites => sites.filter(site => site.domain !== domain));
-      }
-    } else {
-      setBlockedSites(sites => sites.filter(site => site.domain !== domain));
+  const unblockSite = async (domain: string) => {
+    try {
+      await persistUnblockSite(domain);
+      setBlockedSites((sites) => sites.filter((site) => site.domain !== domain));
+    } catch (error) {
+      console.log('Failed to unblock site:', error);
     }
   };
 
   const formatTimeLeft = (timer: number) => {
-    const timeLeft = Math.max(0, timer - Date.now());
+    const timeLeft = Math.max(0, timer - now);
     const minutes = Math.floor(timeLeft / 60000);
     const seconds = Math.floor((timeLeft % 60000) / 1000);
 
@@ -83,7 +48,7 @@ const BlockedSitesList = () => {
     <Card className="w-full bg-gradient-to-br from-white to-purple-50 border-purple-100">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-purple-800 text-lg">
-          <Globe className="w-4 h-4" />
+          <Globe className="w-4 h-4 shrink-0" />
           Blocked Sites ({blockedSites.length})
         </CardTitle>
       </CardHeader>
@@ -98,22 +63,25 @@ const BlockedSitesList = () => {
           blockedSites.map((site) => (
             <div
               key={site.domain}
-              className="flex items-center justify-between p-2 bg-white rounded-lg border border-purple-100 shadow-sm hover:shadow-md transition-all duration-200"
+              className="flex items-center justify-between gap-2 p-2 bg-white rounded-lg border border-purple-100 shadow-sm hover:shadow-md transition-all duration-200"
             >
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-gray-800 text-sm truncate">{site.domain}</div>
-                {site.timer && (
+                {site.timer ? (
                   <div className="flex items-center gap-1 text-xs text-orange-600 mt-1">
-                    <Timer className="w-3 h-3" />
+                    <Timer className="w-3 h-3 shrink-0" />
                     {formatTimeLeft(site.timer)}
                   </div>
+                ) : (
+                  <div className="text-xs text-purple-600 mt-1">Permanent</div>
                 )}
               </div>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => unblockSite(site.domain)}
-                className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0"
+                aria-label={`Unblock ${site.domain}`}
+                className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0 shrink-0"
               >
                 <Trash2 className="w-3 h-3" />
               </Button>

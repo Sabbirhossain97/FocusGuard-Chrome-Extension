@@ -1,18 +1,23 @@
-
 declare global {
   interface Window {
-    chrome?: {
-      runtime?: {
-        sendMessage: (message: any, callback?: (response: any) => void) => void;
-        lastError?: chrome.runtime.LastError;
-      };
-    };
+    chrome?: typeof chrome;
   }
-  
+
   const chrome: {
-    runtime: {
-      sendMessage: (message: any, callback?: (response: any) => void) => void;
-      lastError?: chrome.runtime.LastError;
+    runtime?: {
+      id?: string;
+      sendMessage: (message: unknown, callback?: (response: unknown) => void) => void;
+      lastError?: { message?: string };
+      getURL?: (path: string) => string;
+    };
+    storage?: {
+      local: {
+        get: (
+          keys: string[] | string | null,
+          callback: (result: Record<string, unknown>) => void
+        ) => void;
+        set: (items: Record<string, unknown>, callback?: () => void) => void;
+      };
     };
   } | undefined;
 }

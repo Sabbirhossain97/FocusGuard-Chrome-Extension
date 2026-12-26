@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
   "name": "FocusGuard - Website Blocker & Productivity Tracker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Block distracting websites, set focus timers, and track your daily usage with beautiful insights.",
   "permissions": [
-    "activeTab",
     "storage",
     "tabs",
-    "background"
+    "alarms",
+    "webNavigation"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -22,7 +22,8 @@
       ],
       "js": [
         "content.js"
-      ]
+      ],
+      "run_at": "document_start"
     }
   ],
   "action": {
@@ -42,7 +43,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "blocked.html"
+        "blocked.html",
+        "blocked.js"
       ],
       "matches": [
         "<all_urls>"

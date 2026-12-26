@@ -5,35 +5,28 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { isValidDomain, normalizeDomain } from '@/lib/domain';
+import { blockSite as persistBlockedSite } from '@/lib/focusGuardApi';
 
 const AddBlockSite = () => {
   const [url, setUrl] = useState('');
   const [timer, setTimer] = useState('');
   const [isBlocking, setIsBlocking] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [timerError, setTimerError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const validateAndExtractDomain = (url: string): { isValid: boolean; domain: string } => {
-    try {
-      if (!url.startsWith('http://') && !url.startsWith('https://')) {
-        url = 'https://' + url;
-      }
+  const validateUrl = (value: string) => {
+    const domain = normalizeDomain(value);
+    return isValidDomain(domain);
+  };
 
-      const urlObj = new URL(url);
-
-      if (!urlObj.hostname) {
-        return { isValid: false, domain: '' };
-      }
-
-      const tld = urlObj.hostname.split('.').pop();
-      if (!tld || tld.length < 2) {
-        return { isValid: false, domain: '' };
-      }
-
-      return { isValid: true, domain: urlObj.hostname };
-    } catch {
-      return { isValid: false, domain: '' };
-    }
+  const parseTimerMinutes = (value: string): number | null | 'invalid' => {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    const minutes = Number(trimmed);
+    if (!Number.isInteger(minutes) || minutes < 1) return 'invalid';
+    return minutes;
   };
 
   const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,81 +38,70 @@ const AddBlockSite = () => {
       return;
     }
 
-    const { isValid } = validateAndExtractDomain(newUrl);
-    setUrlError(isValid ? null : 'Please enter a valid URL (e.g., example.com)');
+    setUrlError(validateUrl(newUrl) ? null : 'Please enter a valid URL (e.g., example.com)');
+  };
+
+  const handleTimerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextTimer = e.target.value;
+    setTimer(nextTimer);
+    if (!nextTimer.trim()) {
+      setTimerError(null);
+      return;
+    }
+    setTimerError(parseTimerMinutes(nextTimer) === 'invalid' ? 'Enter a whole number of minutes (1 or more)' : null);
   };
 
   const blockSite = async () => {
     if (!url.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter a website URL",
-        variant: "destructive"
+        title: 'Error',
+        description: 'Please enter a website URL',
+        variant: 'destructive',
       });
       return;
     }
 
-    const { isValid, domain } = validateAndExtractDomain(url.trim());
-    if (!isValid) {
+    const domain = normalizeDomain(url.trim());
+    if (!isValidDomain(domain)) {
       toast({
-        title: "Error",
-        description: "Please enter a valid website URL",
-        variant: "destructive"
+        title: 'Error',
+        description: 'Please enter a valid website URL',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const timerMinutes = parseTimerMinutes(timer);
+    if (timerMinutes === 'invalid') {
+      setTimerError('Enter a whole number of minutes (1 or more)');
+      toast({
+        title: 'Error',
+        description: 'Timer must be a whole number of minutes',
+        variant: 'destructive',
       });
       return;
     }
 
     setIsBlocking(true);
-    const timerMinutes = timer ? parseInt(timer) : null;
-
-    if (typeof window !== 'undefined' && window.chrome?.runtime?.sendMessage) {
-      try {
-        window.chrome.runtime.sendMessage({
-          action: 'blockSite',
-          domain,
-          timer: timerMinutes
-        }, (response) => {
-          if (window.chrome?.runtime?.lastError) {
-            console.log('Chrome runtime error:', window.chrome.runtime.lastError);
-            showFallbackMessage(domain, timerMinutes);
-            setIsBlocking(false);
-            return;
-          }
-          if (response && response.success) {
-            toast({
-              title: "Site Blocked! 🛡️",
-              description: `${domain} has been blocked${timerMinutes ? ` for ${timerMinutes} minutes` : ' permanently'}`,
-            });
-            setUrl('');
-            setTimer('');
-            setUrlError(null);
-          } else {
-            toast({
-              title: "Error",
-              description: "Failed to block site",
-              variant: "destructive"
-            });
-          }
-          setIsBlocking(false);
-        });
-      } catch (error) {
-        console.log('Extension API not available');
-        showFallbackMessage(domain, timerMinutes);
-        setIsBlocking(false);
-      }
-    } else {
-      showFallbackMessage(domain, timerMinutes);
+    try {
+      await persistBlockedSite(domain, timerMinutes);
+      toast({
+        title: 'Site Blocked! 🛡️',
+        description: `${domain} has been blocked${timerMinutes ? ` for ${timerMinutes} minutes` : ' permanently'}`,
+      });
+      setUrl('');
+      setTimer('');
+      setUrlError(null);
+      setTimerError(null);
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to block site',
+        variant: 'destructive',
+      });
+    } finally {
       setIsBlocking(false);
     }
-  };
-
-  const showFallbackMessage = (domain: string, timerMinutes: number | null) => {
-    toast({
-      title: "Demo Mode 🚀",
-      description: `Would block ${domain}${timerMinutes ? ` for ${timerMinutes} minutes` : ' permanently'} in extension`,
-    });
-    setUrl('');
-    setTimer('');
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -145,17 +127,17 @@ const AddBlockSite = () => {
             <Globe className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 w-3 h-3" />
             <Input
               id="website"
-              type="url"
+              type="text"
+              inputMode="url"
               placeholder="https://www.example.com"
               value={url}
               onChange={handleUrlChange}
               onKeyPress={handleKeyPress}
-              className={`pl-7 text-sm h-8 placeholder:text-xs border border-blue-200 focus:border-blue-400 ${urlError ? 'border-red-300 focus:border-red-400 focus:ring-red-400' : ''
-                }`}
+              className={`pl-7 text-sm h-8 placeholder:text-xs border border-blue-200 focus:border-blue-400 ${
+                urlError ? 'border-red-300 focus:border-red-400 focus:ring-red-400' : ''
+              }`}
             />
-            {urlError && (
-              <p className="mt-1 text-xs text-red-500">{urlError}</p>
-            )}
+            {urlError && <p className="mt-1 text-xs text-red-500">{urlError}</p>}
           </div>
         </div>
 
@@ -170,11 +152,15 @@ const AddBlockSite = () => {
               type="number"
               placeholder="Minutes"
               value={timer}
-              onChange={(e) => setTimer(e.target.value)}
+              onChange={handleTimerChange}
               onKeyPress={handleKeyPress}
-              className="pl-7 text-sm h-8 placeholder:text-xs border-blue-200 focus:border-blue-400 focus:ring-blue-400"
+              className={`pl-7 text-sm h-8 placeholder:text-xs border-blue-200 focus:border-blue-400 focus:ring-blue-400 ${
+                timerError ? 'border-red-300 focus:border-red-400 focus:ring-red-400' : ''
+              }`}
               min="1"
+              step="1"
             />
+            {timerError && <p className="mt-1 text-xs text-red-500">{timerError}</p>}
           </div>
         </div>
 

@@ -1,52 +1,41 @@
-console.log('FocusGuard content script loaded');
+(function () {
+  if (!/^https?:$/i.test(window.location.protocol)) {
+    return;
+  }
 
-let startTime = Date.now();
-let currentDomain = window.location.hostname;
+  let lastUrl = window.location.href;
 
-chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-  const currentTab = tabs[0];
-  const currentUrl = currentTab.url;
-  console.log('Current URL:', currentUrl)
-})
-
-window.addEventListener('beforeunload', () => {
-  const timeSpent = Date.now() - startTime;
-  if (timeSpent > 1000) { 
+  function redirectIfBlocked() {
     try {
-      chrome.runtime.sendMessage({
-        action: 'trackTime',
-        domain: currentDomain,
-        time: timeSpent
-      }, (response) => {
-        if (chrome.runtime.lastError) {
-          console.log('Error sending message:', chrome.runtime.lastError);
-        }
-      });
-    } catch (error) {
-      console.log('Error in content script:', error);
-    }
-  }
-});
-
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    startTime = Date.now();
-  } else {
-    const timeSpent = Date.now() - startTime;
-    if (timeSpent > 1000) {
-      try {
-        chrome.runtime.sendMessage({
-          action: 'trackTime',
-          domain: currentDomain,
-          time: timeSpent
-        }, (response) => {
-          if (chrome.runtime.lastError) {
-            console.log('Error sending message:', chrome.runtime.lastError);
+      chrome.runtime.sendMessage(
+        { action: 'checkUrl', url: window.location.href },
+        (response) => {
+          if (chrome.runtime.lastError || !response || !response.blocked) {
+            return;
           }
-        });
-      } catch (error) {
-        console.log('Error in content script:', error);
-      }
+
+          const params = new URLSearchParams({
+            site: response.domain || window.location.hostname,
+            url: window.location.href,
+          });
+          if (document.title) params.set('title', document.title);
+          if (response.timer) params.set('timer', String(response.timer));
+          window.location.replace(chrome.runtime.getURL('blocked.html') + '?' + params.toString());
+        }
+      );
+    } catch (error) {
+      console.log('FocusGuard content script error:', error);
     }
   }
-});
+
+  function checkForUrlChange() {
+    if (window.location.href === lastUrl) return;
+    lastUrl = window.location.href;
+    redirectIfBlocked();
+  }
+
+  redirectIfBlocked();
+  window.addEventListener('popstate', checkForUrlChange);
+  window.addEventListener('hashchange', checkForUrlChange);
+  setInterval(checkForUrlChange, 1000);
+})();
