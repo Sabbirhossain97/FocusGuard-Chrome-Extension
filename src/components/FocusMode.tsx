@@ -145,7 +145,7 @@ const FocusMode = ({ onReward }: FocusModeProps) => {
           </div>
           <p className="text-sm font-semibold text-gray-800">Independent</p>
           <p className="text-[11px] text-gray-500 mt-1">
-            Site blocks use their own timers and stay separate from this focus session.
+            Starting focus opens a dedicated timer tab. Site blocks stay separate.
           </p>
         </div>
         <div className="rounded-xl bg-white/70 border border-white p-3">

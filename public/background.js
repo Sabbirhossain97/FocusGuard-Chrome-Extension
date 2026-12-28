@@ -170,6 +170,43 @@ function schedulePomodoroAlarm() {
   }
 }
 
+async function ensureOffscreenDocument() {
+  try {
+    await chrome.offscreen.createDocument({
+      url: 'offscreen.html',
+      reasons: ['AUDIO_PLAYBACK'],
+      justification: 'Play the Pomodoro completion alarm',
+    });
+  } catch (error) {
+    // The offscreen document may already exist.
+  }
+}
+
+async function playPomodoroAlarm() {
+  try {
+    await ensureOffscreenDocument();
+    await chrome.runtime.sendMessage({ target: 'offscreen', action: 'playAlarm' });
+  } catch (error) {
+    console.log('FocusGuard failed to play alarm:', error);
+  }
+}
+
+async function openFocusTimerTab() {
+  const url = chrome.runtime.getURL('focus.html');
+  const tabs = await chrome.tabs.query({});
+  const existing = tabs.find((tab) => tab.url && tab.url.startsWith(url));
+
+  if (existing?.id) {
+    await chrome.tabs.update(existing.id, { active: true });
+    if (existing.windowId) {
+      await chrome.windows.update(existing.windowId, { focused: true });
+    }
+    return;
+  }
+
+  await chrome.tabs.create({ url, active: true });
+}
+
 async function completePomodoroPhase() {
   if (pomodoro.phase === 'focus') {
     applyFocusReward();
@@ -204,6 +241,7 @@ async function completePomodoroPhase() {
 async function syncPomodoroClock() {
   if (pomodoro.running && pomodoro.endsAt && Date.now() >= pomodoro.endsAt) {
     await completePomodoroPhase();
+    await playPomodoroAlarm();
     return;
   }
   if (pomodoro.running && pomodoro.endsAt) {
@@ -525,6 +563,10 @@ chrome.windows.onFocusChanged.addListener((windowId) => {
 });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request?.target === 'offscreen') {
+    return;
+  }
+
   ready
     .then(async () => {
       if (request.action === 'blockSite') {
@@ -653,6 +695,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         focusSites = new Set();
         schedulePomodoroAlarm();
         await persistState();
+        await openFocusTimerTab();
         await syncActiveTab();
         sendResponse({ pomodoro });
         return;

@@ -277,6 +277,15 @@ export async function consumeLastReward(): Promise<RewardEvent | null> {
   return reward;
 }
 
+function openFocusTimerPreview() {
+  if (typeof window === 'undefined') return;
+  if (window.location.pathname.endsWith('/focus.html') || window.location.pathname.endsWith('focus.html')) {
+    return;
+  }
+  const url = new URL('focus.html', window.location.href).href;
+  window.open(url, 'focusguard-timer');
+}
+
 export async function startPomodoro(): Promise<PomodoroState> {
   if (isExtensionContext()) {
     const response = await sendExtensionMessage<{ pomodoro?: PomodoroState }>({ action: 'startPomodoro' });
@@ -295,6 +304,7 @@ export async function startPomodoro(): Promise<PomodoroState> {
     focusSites: [],
   };
   writeLocalPomodoro(next);
+  openFocusTimerPreview();
   return next;
 }
 

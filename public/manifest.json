@@ -7,7 +7,8 @@
     "storage",
     "tabs",
     "alarms",
-    "webNavigation"
+    "webNavigation",
+    "offscreen"
   ],
   "host_permissions": [
     "<all_urls>"
