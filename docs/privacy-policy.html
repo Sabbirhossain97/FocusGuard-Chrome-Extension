@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Privacy Policy for FocusGuard, the Chrome website blocker and productivity tracker.">
+<title>Privacy Policy | FocusGuard</title>
+<style>
+:root{color-scheme:light;--ink:#20213a;--muted:#62677d;--purple:#7541dc;--line:#e9e6f2;--bg:#f7f6fc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:48px auto;padding:0 22px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#8b5cf6,#5b2dc5);display:grid;place-items:center;color:white;font-size:25px;font-weight:800;box-shadow:0 8px 24px #7541dc35}
+.brand{font-size:23px;font-weight:800;color:var(--purple);line-height:1.2}
+.sub{font-size:13px;color:var(--muted)}
+main{background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(24px,5vw,48px);box-shadow:0 12px 40px #30205a0a}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.2;margin:0 0 8px;letter-spacing:-.03em}
+h2{font-size:20px;margin:32px 0 8px;letter-spacing:-.01em}
+p,li{color:#454a60}
+.updated{color:var(--muted);font-size:14px;margin:0 0 26px}
+a{color:var(--purple);text-underline-offset:3px}
+.note{background:#f4f0ff;border-left:4px solid var(--purple);padding:14px 18px;border-radius:10px;color:#40345e;margin:22px 0}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:22px 0 8px}
+@media(max-width:600px){.wrap{margin:24px auto}.wrap main{border-radius:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="mark" aria-hidden="true">F</div><div><div class="brand">FocusGuard</div><div class="sub">Stay focused. Guard your time.</div></div></header>
+<main>
+<h1>Privacy Policy</h1>
+<p class="updated">Effective date: December 29, 2026</p>
+<p>This Privacy Policy explains how FocusGuard ("the extension") handles information when you use the FocusGuard Chrome extension. FocusGuard provides website blocking, Pomodoro focus sessions, browsing-time insights, and productivity features such as XP, streaks, and challenges.</p>
+<div class="note"><strong>In short:</strong> FocusGuard processes the information needed to provide its features and stores extension data locally in your browser using Chrome's local storage. The extension is not designed to send your browsing activity or productivity data to a server operated by the developer.</div>
+<h2>1. Information handled by FocusGuard</h2>
+<p>To provide its features, FocusGuard may process and store the following information locally on your device:</p>
+<ul>
+<li><strong>Browsing usage:</strong> the domain of the active HTTP or HTTPS website and the time spent on that domain, used to calculate daily screen-time summaries and top-site insights.</li>
+<li><strong>Website blocking settings:</strong> domains you choose to block and, where configured, the expiration time for a temporary block.</li>
+<li><strong>Focus session information:</strong> Pomodoro phase, timer state, remaining time, selected long-break duration, and focus-session progress.</li>
+<li><strong>Productivity progress:</strong> XP, level-related progress, completed sessions, streaks, badges, and weekly challenge progress.</li>
+</ul>
+<p>FocusGuard does not ask you to provide your name, email address, phone number, or account credentials to use these features.</p>
+<h2>2. How information is used</h2>
+<p>The information above is used only to provide the extension's user-facing functionality: enforce the website blocks you configure, calculate browsing-time insights, maintain timer state, and display your productivity progress. FocusGuard does not use this information for advertising, profiling, credit decisions, or unrelated purposes.</p>
+<h2>3. Local storage and data transmission</h2>
+<p>FocusGuard uses the Chrome <code>storage</code> API with local storage to retain its settings and progress between browser sessions. The extension's browsing-time calculations use website domains and elapsed time for the active tab. The extension is designed to process this information locally and does not transmit browsing history, website usage statistics, blocked-site lists, or productivity progress to a developer-operated server.</p>
+<p>FocusGuard does not sell user information. It does not share the locally stored information described in this policy with third parties.</p>
+<h2>4. Chrome permissions</h2>
+<ul>
+<li><strong>Storage:</strong> saves blocked sites, timers, usage totals, Pomodoro state, and productivity progress locally.</li>
+<li><strong>Tabs:</strong> identifies the active tab for usage tracking, opens the focus timer, and redirects blocked tabs to the extension's blocked page.</li>
+<li><strong>Alarms:</strong> supports periodic usage updates, Pomodoro transitions, and expiration of timed website blocks.</li>
+<li><strong>Web navigation:</strong> detects navigation to websites so configured blocks can be enforced, including certain in-page navigation changes.</li>
+<li><strong>Offscreen:</strong> plays the local audio notification when a focus or break timer finishes.</li>
+<li><strong>Access to websites (HTTP and HTTPS):</strong> allows FocusGuard to check whether a website matches a domain you have blocked and to measure time spent on the active website for the usage insights feature.</li>
+</ul>
+<h2>5. Data retention and deletion</h2>
+<p>Extension settings and progress remain in the browser's local extension storage until they are changed or the extension's stored data is cleared by the user or browser. You can remove blocked-site entries through FocusGuard's interface. To remove all FocusGuard local data, uninstall the extension through Chrome's Extensions page. If you reinstall the extension, previously removed local data may not be recoverable.</p>
+<h2>6. Children's privacy</h2>
+<p>FocusGuard is a general productivity tool and is not designed to collect personal information from children. It does not require users to create an account or submit personal details.</p>
+<h2>7. Changes to this policy</h2>
+<p>This policy may be updated if FocusGuard's features or data practices change. The latest version will be published at this page, and the effective date above will be revised when material changes are made.</p>
+<h2>8. Contact and support</h2>
+<p>If you have questions about this Privacy Policy or need support with FocusGuard, please open an issue in the project's GitHub repository:</p>
+<p><a href="https://github.com/Sabbirhossain97/FocusGuard-Chrome-Extension/issues">FocusGuard support and issue tracker</a></p>
+</main>
+<footer>© 2026 FocusGuard. Privacy matters.</footer>
+</div>
+</body>
+</html>
