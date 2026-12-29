@@ -67,15 +67,39 @@ Use it to put time limits on distracting websites, run a structured Pomodoro ses
 
 ## 📸 Screenshots
 
-Screenshots can make it easier to see FocusGuard in action. The repository does not currently include dedicated product screenshots, so add them to a `screenshots/` directory and replace the placeholders below when ready.
+Explore the FocusGuard interface across its main productivity tools.
 
-| Main dashboard | Focus timer |
-|:---:|:---:|
-| _Add `screenshots/dashboard.png`_ | _Add `screenshots/focus-timer.png`_ |
+### 🧠 Focus Mode
 
-| Usage insights | Gamification |
-|:---:|:---:|
-| _Add `screenshots/usage-insights.png`_ | _Add `screenshots/gamification.png`_ |
+Stay on track with a dedicated Pomodoro timer, session progress, and configurable long breaks.
+
+<p align="center">
+  <img src="screenshots/focus-mode.webp" alt="FocusGuard Focus Mode showing the 25-minute Pomodoro timer" width="360" />
+</p>
+
+### 🛡️ Website Blocking
+
+Add distracting websites to your block list with an optional timer, then manage your blocked sites from the extension.
+
+<p align="center">
+  <img src="screenshots/website-blocking.webp" alt="FocusGuard website blocking screen" width="360" />
+</p>
+
+### 📊 Usage Insights
+
+Understand your browsing habits with daily screen-time totals, a top-sites list, and usage charts.
+
+<p align="center">
+  <img src="screenshots/usage-insights.webp" alt="FocusGuard daily usage insights and top websites" width="360" />
+</p>
+
+### 🏆 Gamification
+
+Build consistency through XP, levels, daily streaks, weekly challenges, and achievement badges.
+
+<p align="center">
+  <img src="screenshots/gamification.webp" alt="FocusGuard gamification dashboard with levels and weekly challenges" width="360" />
+</p>
 
 ## 🧰 Tech Stack
 
